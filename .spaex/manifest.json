@@ -4,10 +4,11 @@
       "molecules": [
         "com.github.haexmas.atoms.coding-guideline-javascript-typescript",
         "com.github.haexmas.atoms.general-coding",
+        "com.github.haexmas.atoms.git-workflow",
         "com.github.haexmas.atoms.ponytail",
         "com.github.haexmas.atoms.speckit"
       ],
-      "revision": "6c1f15ebd79c846985ecf47a6cbae8f3da24b315",
+      "revision": "2b006b978315362b84326777b45158c2b71f1e83",
       "source": "https://github.com/haexmas/atoms"
     }
   ],
