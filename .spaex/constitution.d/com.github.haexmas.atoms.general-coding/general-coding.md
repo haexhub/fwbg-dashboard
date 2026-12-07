@@ -18,6 +18,13 @@ understand, verify, change, and remove safely.
 - A repository-local worktree is a directory registered for the target
   repository by `git worktree list`. A copied directory or an unrelated clone
   does not satisfy this requirement.
+- Create the worktree inside the repository directory, in a `.worktrees/`
+  folder at its root (`<repo>/.worktrees/<branch-name>`), never next to the
+  repository or anywhere outside it. A sibling directory such as
+  `<repo>.worktrees/` or `<repo>-wt-<name>` does not satisfy this requirement,
+  even when other worktrees of the repository already live there. If
+  `.worktrees/` is not git-ignored, add it to `.git/info/exclude` rather than
+  creating the worktree elsewhere.
 - Before the first edit, verify the repository root, the active branch, and
   the registered worktrees. If no suitable worktree exists, create one before
   modifying files.
