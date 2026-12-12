@@ -30,11 +30,29 @@ understand, verify, change, and remove safely.
   modifying files.
 - Keep the primary checkout reserved for inspection and worktree management;
   do not author changes there. Read-only inspection of any checkout is fine.
-- Regenerating git-ignored tool output or caches (for example a code-graph
-  index such as `graphify-out/`) is not authoring a change. It may run in any
-  checkout, including the primary one.
+- Regenerating git-ignored tool output or caches is not authoring a change.
+  It may run in any checkout, including the primary one.
 - Keep each task isolated in its own worktree and topic branch so that changes
   can be reviewed, tested, committed, and removed independently.
+- When the repository has a remote (`git remote` prints at least one name), a
+  change MUST reach the default branch through a pull request from its topic
+  branch. Push the topic branch and open the pull request. Do not merge,
+  fast-forward, or rebase the topic branch into the default branch locally, and
+  do not commit or push to the default branch directly, even for a documentation
+  or one-line change. The pull request itself MAY be merged by a human or by an
+  agent, on the hosting platform, once the repository's merge requirements
+  (required reviews, passing checks, branch protection) are met.
+- Pushing and opening a pull request publish work outside this machine. Do both
+  when the operator asked for the change to be delivered; otherwise commit on the
+  topic branch, then ask once before pushing. If a push or pull request fails because the active account lacks permission,
+  follow the GitHub account retry rule and try the other already-logged-in
+  accounts authorized for the operation. Stop and report the failure only
+  after those retries fail. For failures that do not call for account retries,
+  such as no network or branch protection, stop and report it.
+  A local merge is never the fallback.
+- Remove the worktree and the topic branch only after the pull request has been
+  merged or closed. A repository without a remote has no pull request: merge the
+  topic branch locally, after the operator's go-ahead, and then remove both.
 
 ## Lines of code are a signal, not a rule
 

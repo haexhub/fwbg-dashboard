@@ -5,7 +5,7 @@
     "fragments": {
       "com.github.haexmas.atoms.coding-guideline-javascript-typescript/javascript-typescript": "9106a6ef6c9f0a12f5b781fee5d0f808f5f3fdb66f8f4ba100674e1a97bfebfa",
       "com.github.haexmas.atoms.coding-guideline-javascript-typescript/javascript-typescript-testing": "f1c0566276c3f2420bbf4790e16e80a2167a36c2e877ac103a80c76002ee6b23",
-      "com.github.haexmas.atoms.general-coding/general-coding": "18d30be33aa34af5971fe3853a31f77ffbb6bdcc62b7772f06dc31d552fd61c7",
+      "com.github.haexmas.atoms.general-coding/general-coding": "a759b069c42053e6bd83166ddfc0e3cd0ba5fb706acc333eebe063112b9f2893",
       "com.github.haexmas.atoms.ponytail/ponytail": "141aff8ea5c515e4ddd5f9b80cc5fd6d4c90dbb5e40229a20e6a06ad796281ad"
     }
   },
@@ -44,6 +44,22 @@
           "scoped_id": "com.github.haexmas.atoms.general-coding/general-coding",
           "text_hash": "7a1a0eeaac59bc038091024ce18548618623c02b59b90c1111d5e43808366c25",
           "text": "- Add or update tests with behavior changes. Test observable behavior and\n  important failure modes, not private implementation details. A test is\n  useful only when it can fail for a real regression."
+        }
+      ]
+    },
+    {
+      "kind": "duplicate",
+      "summary": "Both fragments give the same judgment rule: don't introduce an abstraction merely for superficial similarity or hypothetical reuse, but a concrete abstraction backed by real evidence of shared behavior is not premature.",
+      "passages": [
+        {
+          "scoped_id": "com.github.haexmas.atoms.general-coding/general-coding",
+          "text_hash": "6741ac35c27b221471f2f91306fe80065e5e5d29ced544301b771bdec89f53b8",
+          "text": "- Do not abstract two things merely because they look similar. First establish\n  that they have the same behavior, ownership, change reason, and invariants.\n  A small amount of local duplication is preferable to a premature generic\n  abstraction that couples unrelated callers.\n- Refactor repeated behavior when the shared rule is real and the abstraction\n  makes both callers clearer. Keep the abstraction close to the domain that\n  owns it; avoid a generic utility module becoming a dumping ground."
+        },
+        {
+          "scoped_id": "com.github.haexmas.atoms.ponytail/ponytail",
+          "text_hash": "762e24a72676f77dd6c37bbe977676817ac4012c63ec2d09cff09a3b67f565eb",
+          "text": "- Do not introduce speculative abstractions or abstractions solely because a\n  change might be reusable. A concrete, domain-owned abstraction that\n  improves cohesion, removes real duplication, or makes a branch independently\n  testable is not premature; use it when the code evidence supports it, even\n  when the task did not name the extraction. Keep it as small as possible."
         }
       ]
     }
