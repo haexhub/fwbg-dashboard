@@ -1,12 +1,15 @@
 {
-  "generation_id": "g_20261207T145810Z_e3b0",
+  "content_hashes": {
+    ".review-state/review_state.py": "sha256:aeaadc747fc3dfa7c8c9ff4b7c9700df5194ae83ac22259658c6954fca490432"
+  },
+  "generation_id": "g_20261212T034350Z_e3b0",
   "molecules": [
     {
       "id": "com.github.haexmas.atoms.coding-guideline-javascript-typescript",
       "paths": [
         ".spaex/constitution.md"
       ],
-      "revision": "8a575d77aaaed9e2cdd09fa13d950a3f20e5c345",
+      "revision": "ef68e4f6a5459476f1b259e33076b4dec9e76c6b",
       "source": "https://github.com/haexmas/atoms"
     },
     {
@@ -14,7 +17,7 @@
       "paths": [
         ".spaex/constitution.md"
       ],
-      "revision": "8a575d77aaaed9e2cdd09fa13d950a3f20e5c345",
+      "revision": "ef68e4f6a5459476f1b259e33076b4dec9e76c6b",
       "source": "https://github.com/haexmas/atoms"
     },
     {
@@ -22,17 +25,34 @@
       "paths": [
         ".spaex/constitution.md"
       ],
-      "revision": "8a575d77aaaed9e2cdd09fa13d950a3f20e5c345",
+      "revision": "ef68e4f6a5459476f1b259e33076b4dec9e76c6b",
+      "source": "https://github.com/haexmas/atoms"
+    },
+    {
+      "id": "com.github.haexmas.atoms.review-comment-labels",
+      "paths": [
+        ".spaex/constitution.md"
+      ],
+      "revision": "ef68e4f6a5459476f1b259e33076b4dec9e76c6b",
+      "source": "https://github.com/haexmas/atoms"
+    },
+    {
+      "id": "com.github.haexmas.atoms.review-discipline",
+      "paths": [
+        ".review-state/review_state.py",
+        ".spaex/constitution.md"
+      ],
+      "revision": "ef68e4f6a5459476f1b259e33076b4dec9e76c6b",
       "source": "https://github.com/haexmas/atoms"
     },
     {
       "id": "com.github.haexmas.atoms.speckit",
       "paths": [],
-      "revision": "8a575d77aaaed9e2cdd09fa13d950a3f20e5c345",
+      "revision": "ef68e4f6a5459476f1b259e33076b4dec9e76c6b",
       "source": "https://github.com/haexmas/atoms",
       "speckit": {
         "cli_version": "1.0.11",
-        "declaration_fingerprint": "sha256:a990b91090d85f49dd8e7ffe94e924b7368414b6935eb4486ef80a6745d23e11",
+        "declaration_fingerprint": "sha256:de84f3f726ed0f3321596400791441e194c74d25c5f2f629b47ce5effa507b33",
         "outcomes": {
           "claude": "installed",
           "codex": "installed"
