@@ -34,25 +34,37 @@ understand, verify, change, and remove safely.
   It may run in any checkout, including the primary one.
 - Keep each task isolated in its own worktree and topic branch so that changes
   can be reviewed, tested, committed, and removed independently.
-- When the repository has a remote (`git remote` prints at least one name), a
-  change MUST reach the default branch through a pull request from its topic
-  branch. Push the topic branch and open the pull request. Do not merge,
-  fast-forward, or rebase the topic branch into the default branch locally, and
-  do not commit or push to the default branch directly, even for a documentation
-  or one-line change. The pull request itself MAY be merged by a human or by an
-  agent, on the hosting platform, once the repository's merge requirements
-  (required reviews, passing checks, branch protection) are met.
+- When the repository has a remote that hosts pull requests (`git remote`
+  prints at least one name and the platform behind it, such as GitHub or
+  GitLab, offers pull requests), a change MUST reach the default branch through
+  a pull request from its topic branch. Push the topic branch and open the pull
+  request. Do not merge, fast-forward, or rebase the topic branch into the
+  default branch locally, and do not commit or push to the default branch
+  directly, even for a documentation or one-line change. The pull request
+  itself MAY be merged by a human or by an agent, on the hosting platform, once
+  the repository's merge requirements (required reviews, passing checks, branch
+  protection) are met. A change to an artifact the agent consumes on later
+  runs (instructions, skills, permissions, constitutions) is the exception: a
+  human MUST review and merge it; the agent never merges it.
 - Pushing and opening a pull request publish work outside this machine. Do both
   when the operator asked for the change to be delivered; otherwise commit on the
   topic branch, then ask once before pushing. If a push or pull request fails because the active account lacks permission,
-  follow the GitHub account retry rule and try the other already-logged-in
-  accounts authorized for the operation. Stop and report the failure only
-  after those retries fail. For failures that do not call for account retries,
-  such as no network or branch protection, stop and report it.
-  A local merge is never the fallback.
+  try the other already-logged-in accounts authorized for the operation, as the
+  `switch-github-account-on-permission-failure` rule of the git-workflow
+  molecule prescribes where this constitution carries it; without that rule,
+  stop and report the failure. Where the rule applies, stop and report once
+  those retries fail too. For failures that do not call for account retries,
+  such as no network or branch protection, stop and report it. A local merge
+  is never the fallback for a failed push or pull request.
 - Remove the worktree and the topic branch only after the pull request has been
-  merged or closed. A repository without a remote has no pull request: merge the
-  topic branch locally, after the operator's go-ahead, and then remove both.
+  merged or closed. A repository with no remote, or only remotes that cannot
+  host pull requests (a bare repository on disk, for example), has no pull
+  request: merge the topic branch locally, after the operator's go-ahead, and
+  then push the updated default branch to that remote if one exists and accepts
+  the push, and remove both. Stop and report a rejected push. This local merge
+  is not open to a change to an artifact the agent consumes on later runs
+  (instructions, skills, permissions, constitutions): the agent leaves that
+  branch for a human to review and merge, and removes nothing until then.
 
 ## Lines of code are a signal, not a rule
 
