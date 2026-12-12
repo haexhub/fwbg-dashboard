@@ -5,9 +5,11 @@
         "com.github.haexmas.atoms.coding-guideline-javascript-typescript",
         "com.github.haexmas.atoms.general-coding",
         "com.github.haexmas.atoms.ponytail",
+        "com.github.haexmas.atoms.review-comment-labels",
+        "com.github.haexmas.atoms.review-discipline",
         "com.github.haexmas.atoms.speckit"
       ],
-      "revision": "8a575d77aaaed9e2cdd09fa13d950a3f20e5c345",
+      "revision": "6454b290fe2f1533f507263c2918ea91a1c64abc",
       "source": "https://github.com/haexmas/atoms"
     }
   ],

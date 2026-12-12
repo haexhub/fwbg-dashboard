@@ -30,11 +30,24 @@ understand, verify, change, and remove safely.
   modifying files.
 - Keep the primary checkout reserved for inspection and worktree management;
   do not author changes there. Read-only inspection of any checkout is fine.
-- Regenerating git-ignored tool output or caches (for example a code-graph
-  index such as `graphify-out/`) is not authoring a change. It may run in any
-  checkout, including the primary one.
+- Regenerating git-ignored tool output or caches is not authoring a change.
+  It may run in any checkout, including the primary one.
 - Keep each task isolated in its own worktree and topic branch so that changes
   can be reviewed, tested, committed, and removed independently.
+- When the repository has a remote (`git remote` prints at least one name), a
+  change MUST reach the default branch through a pull request from its topic
+  branch. Push the topic branch and open the pull request. Do not merge,
+  fast-forward, or rebase the topic branch into the default branch locally, and
+  do not commit or push to the default branch directly, even for a documentation
+  or one-line change. A human reviews and merges the pull request.
+- Pushing and opening a pull request publish work outside this machine. Do both
+  when the operator asked for the change to be delivered; otherwise commit on the
+  topic branch, then ask once before pushing. If the push or the pull request
+  fails (no permission, no network, protected branch rules), stop and report it.
+  A local merge is never the fallback.
+- Remove the worktree and the topic branch only after the pull request has been
+  merged or closed. A repository without a remote has no pull request: merge the
+  topic branch locally, after the operator's go-ahead, and then remove both.
 
 ## Lines of code are a signal, not a rule
 
