@@ -38,7 +38,7 @@ import re
 import subprocess
 import sys
 import tempfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -46,7 +46,15 @@ SCHEMA_VERSION = 1
 DEFAULT_MIN_CONFIDENCE = 7
 MAX_ANCHOR_LINES = 20
 OPEN, FIXED, REJECTED = "open", "fixed", "rejected"
-TAGS = {"bug", "security", "performance", "maintainability", "compatibility", "architecture", "standards"}
+TAGS = {
+    "bug",
+    "security",
+    "performance",
+    "maintainability",
+    "compatibility",
+    "architecture",
+    "standards",
+}
 
 
 class LedgerError(Exception):
@@ -67,7 +75,9 @@ def _git_config(key: str) -> str:
 
 def _require_clean(allow_dirty: bool) -> None:
     if not allow_dirty and _git("status", "--porcelain", "--untracked-files=no"):
-        raise LedgerError("the working tree has uncommitted changes: review a commit, or pass --allow-dirty")
+        raise LedgerError(
+            "the working tree has uncommitted changes: review a commit, or pass --allow-dirty"
+        )
 
 
 def _reviewed_head(reviewed: str) -> str:
@@ -78,12 +88,14 @@ def _reviewed_head(reviewed: str) -> str:
         raise LedgerError(f"--reviewed {reviewed} is not a commit") from error
     head = _git("rev-parse", "HEAD")
     if sha != head:
-        raise LedgerError(f"the branch moved: reviewed {sha[:12]}, HEAD is {head[:12]}; review again")
+        raise LedgerError(
+            f"the branch moved: reviewed {sha[:12]}, HEAD is {head[:12]}; review again"
+        )
     return head
 
 
 def _now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def normalize(text: str) -> list[str]:
@@ -131,17 +143,21 @@ def load(path: Path, scope: str | None) -> dict[str, Any]:
     if not path.exists():
         return {"version": SCHEMA_VERSION, "scope": _scope_name(scope), "round": 0, "findings": []}
     try:
-        ledger = json.loads(path.read_text(encoding="utf-8"))
+        ledger: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
         valid = (
             ledger["version"] == SCHEMA_VERSION
             and isinstance(ledger["round"], int)
             and all(
-                e["status"] in (OPEN, FIXED, REJECTED) and isinstance(e["anchor"], list) and "id" in e
+                e["status"] in (OPEN, FIXED, REJECTED)
+                and isinstance(e["anchor"], list)
+                and "id" in e
                 for e in ledger["findings"]
             )
         )
     except (ValueError, KeyError, TypeError) as error:
-        raise LedgerError(f"{path} is not a valid ledger ({error!r}); fix or `forget` it") from error
+        raise LedgerError(
+            f"{path} is not a valid ledger ({error!r}); fix or `forget` it"
+        ) from error
     if not valid:
         raise LedgerError(f"{path} is not a valid ledger; fix or `forget` it")
     return ledger
@@ -169,7 +185,9 @@ def parse_finding(raw: Any, index: int) -> dict[str, Any]:
     file = _require(raw, "file", str, where)
     anchor = normalize(_require(raw, "anchor", str, where))
     if not anchor or len(anchor) > MAX_ANCHOR_LINES:
-        raise LedgerError(f"{where}: `anchor` must be 1 to {MAX_ANCHOR_LINES} non-blank source lines")
+        raise LedgerError(
+            f"{where}: `anchor` must be 1 to {MAX_ANCHOR_LINES} non-blank source lines"
+        )
     severity, confidence = _require(raw, "severity", int, where), raw.get("confidence")
     if not 1 <= severity <= 5:
         raise LedgerError(f"{where}: `severity` must be 1 to 5")
@@ -180,7 +198,9 @@ def parse_finding(raw: Any, index: int) -> dict[str, Any]:
     start = _require(raw, "start_line", int, where)
     end = raw.get("end_line", start)
     if not isinstance(end, int) or isinstance(end, bool) or end < start or start < 1:
-        raise LedgerError(f"{where}: `start_line` and `end_line` must be lines, end not before start")
+        raise LedgerError(
+            f"{where}: `start_line` and `end_line` must be lines, end not before start"
+        )
     _repo_file(file)  # refuses a path that leaves the repository
     return {
         "file": file,
@@ -207,11 +227,14 @@ def _summary(entry: dict[str, Any]) -> dict[str, Any]:
 def _find(ledger: dict[str, Any], finding_id: str) -> dict[str, Any]:
     for entry in ledger["findings"]:
         if entry["id"] == finding_id:
-            return entry
+            found: dict[str, Any] = entry
+            return found
     raise LedgerError(f"no finding {finding_id} in this ledger")
 
 
-def _resolve(ledger: dict[str, Any], entry: dict[str, Any], status: str, by: str, reason: str) -> None:
+def _resolve(
+    ledger: dict[str, Any], entry: dict[str, Any], status: str, by: str, reason: str
+) -> None:
     entry["status"] = status
     entry["resolution"] = {"by": by, "reason": reason, "round": ledger["round"], "at": _now()}
 
@@ -229,7 +252,8 @@ def prior(ledger: dict[str, Any]) -> dict[str, Any]:
     groups: dict[str, list[dict[str, Any]]] = {OPEN: [], FIXED: [], REJECTED: []}
     for entry in ledger["findings"]:
         groups[entry["status"]].append(
-            _summary(entry) | ({"anchor": "\n".join(entry["anchor"])} if entry["status"] != FIXED else {})
+            _summary(entry)
+            | ({"anchor": "\n".join(entry["anchor"])} if entry["status"] != FIXED else {})
         )
     rounds = ledger.get("rounds", [])
     return {"round": ledger["round"], "head": rounds[-1]["head"] if rounds else None, **groups}
@@ -250,13 +274,23 @@ def record(
             out["below_threshold"] += 1
             continue
         known = {e["fingerprint"]: e for e in entries}
-        entry = _find(ledger, finding["matches"]) if finding["matches"] else known.get(finding["fingerprint"])
+        entry = (
+            _find(ledger, finding["matches"])
+            if finding["matches"]
+            else known.get(finding["fingerprint"])
+        )
         if entry is not None and entry["id"] in touched:
             continue  # the same problem twice in one run
         if entry is None:
             entry = {k: finding[k] for k in ("title", "details", "tag", "severity")}
             entry |= {"proposal": finding["proposal"], "confidence": finding["confidence"]}
-            entry |= {"id": f"RV-{len(entries) + 1}", "status": OPEN, "first_round": rnd, "reopened": 0, "seen": 0}
+            entry |= {
+                "id": f"RV-{len(entries) + 1}",
+                "status": OPEN,
+                "first_round": rnd,
+                "reopened": 0,
+                "seen": 0,
+            }
             entry["thread"] = None
             entries.append(entry)
             bucket = "new"
@@ -267,12 +301,18 @@ def record(
         else:
             bucket = "still_open"
         # The wording stays as it was first reported; only where the code is moves on.
-        entry.update({k: finding[k] for k in ("file", "anchor", "fingerprint", "start_line", "end_line")})
+        entry.update(
+            {k: finding[k] for k in ("file", "anchor", "fingerprint", "start_line", "end_line")}
+        )
         entry["seen"] += 1
         entry["last_round"] = rnd
         touched.add(entry["id"])
-        out[bucket].append(_summary(entry) | {"details": entry["details"], "proposal": entry["proposal"]})
-    out["not_raised_again"] = [_summary(e) for e in entries if e["status"] == OPEN and e["id"] not in touched]
+        out[bucket].append(
+            _summary(entry) | {"details": entry["details"], "proposal": entry["proposal"]}
+        )
+    out["not_raised_again"] = [
+        _summary(e) for e in entries if e["status"] == OPEN and e["id"] not in touched
+    ]
     return out
 
 
@@ -304,7 +344,7 @@ def parse_thread_states(raw: Any) -> list[dict[str, Any]]:
 
 
 def apply_threads(ledger: dict[str, Any], states: list[dict[str, Any]]) -> dict[str, Any]:
-    """An author resolving a thread settles its finding: fixed if the code is gone, else dismissed."""
+    """An author resolving a thread settles it: fixed if the code is gone, else dismissed."""
     out: dict[str, list[Any]] = {"fixed": [], "rejected": [], "unknown": []}
     by_thread = {e["thread"]: e for e in ledger["findings"] if e.get("thread")}
     for state in states:
@@ -313,10 +353,18 @@ def apply_threads(ledger: dict[str, Any], states: list[dict[str, Any]]) -> dict[
             out["unknown"].append(state["thread"])
         elif state["resolved"] and entry["status"] == OPEN:
             if anchor_present(entry["file"], entry["anchor"]):
-                _resolve(ledger, entry, REJECTED, state["resolved_by"], "thread resolved, the code is unchanged")
+                _resolve(
+                    ledger,
+                    entry,
+                    REJECTED,
+                    state["resolved_by"],
+                    "thread resolved, the code is unchanged",
+                )
                 out["rejected"].append(_summary(entry))
             else:
-                _resolve(ledger, entry, FIXED, state["resolved_by"], "thread resolved, the code is gone")
+                _resolve(
+                    ledger, entry, FIXED, state["resolved_by"], "thread resolved, the code is gone"
+                )
                 out["fixed"].append(_summary(entry))
     return out
 
@@ -328,24 +376,38 @@ def _person(args: argparse.Namespace) -> str:
 def _status_lines(ledger: dict[str, Any]) -> str:
     rows = [f"scope {ledger['scope']}, round {ledger['round']}"]
     for e in ledger["findings"]:
-        why = f" ({e['resolution']['by']}: {e['resolution']['reason']})" if e.get("resolution") else ""
-        rows.append(f"{e['id']}  {e['status']:<8} s{e['severity']} {e['file']}:{e['start_line']}  {e['title']}{why}")
+        why = (
+            f" ({e['resolution']['by']}: {e['resolution']['reason']})"
+            if e.get("resolution")
+            else ""
+        )
+        where = f"{e['file']}:{e['start_line']}"
+        rows.append(f"{e['id']}  {e['status']:<8} s{e['severity']} {where}  {e['title']}{why}")
     return "\n".join(rows)
 
 
 def build_parser() -> argparse.ArgumentParser:
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--scope", help="ledger name; default: the current branch")
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     sub = parser.add_subparsers(dest="command", required=True)
     for name in ("prior", "status", "forget"):
         sub.add_parser(name, parents=[common])
     for name in ("reconcile", "record", "threads"):
         cmd = sub.add_parser(name, parents=[common])
-        cmd.add_argument("--allow-dirty", action="store_true", help="compare with files that are not committed")
+        cmd.add_argument(
+            "--allow-dirty", action="store_true", help="compare with files that are not committed"
+        )
         if name == "record":
             cmd.add_argument("--min-confidence", type=int, default=DEFAULT_MIN_CONFIDENCE)
-            cmd.add_argument("--reviewed", required=True, metavar="SHA", help="the commit the review was made against")
+            cmd.add_argument(
+                "--reviewed",
+                required=True,
+                metavar="SHA",
+                help="the commit the review was made against",
+            )
     lnk = sub.add_parser("link", parents=[common])
     lnk.add_argument("id")
     lnk.add_argument("--thread", required=True)
