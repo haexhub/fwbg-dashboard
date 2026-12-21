@@ -37,7 +37,7 @@
     "@iconify-json/heroicons": "^1.2.3",
     "@iconify-json/lucide": "^1.2.165",
     "@nuxt/test-utils": "^4.5.0",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "happy-dom": "^21.0.4",
     "typescript": "^6.0.3",
