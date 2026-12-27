@@ -1,12 +1,12 @@
 {
-  "generation_id": "g_20261227T050422Z_e3b0",
+  "generation_id": "g_20261227T192037Z_e3b0",
   "molecules": [
     {
       "id": "com.github.haexmas.atoms.coding-guideline-javascript-typescript",
       "paths": [
         ".spaex/constitution.md"
       ],
-      "revision": "bcbe0a88a47986a3995cc7777683304203e7e1a2",
+      "revision": "e18970099c95ab11f90a34a8fd1f80bb3c795f47",
       "source": "https://github.com/haexmas/atoms"
     },
     {
@@ -14,7 +14,7 @@
       "paths": [
         ".spaex/constitution.md"
       ],
-      "revision": "bcbe0a88a47986a3995cc7777683304203e7e1a2",
+      "revision": "e18970099c95ab11f90a34a8fd1f80bb3c795f47",
       "source": "https://github.com/haexmas/atoms"
     },
     {
@@ -22,17 +22,17 @@
       "paths": [
         ".spaex/constitution.md"
       ],
-      "revision": "bcbe0a88a47986a3995cc7777683304203e7e1a2",
+      "revision": "e18970099c95ab11f90a34a8fd1f80bb3c795f47",
       "source": "https://github.com/haexmas/atoms"
     },
     {
       "id": "com.github.haexmas.atoms.speckit",
       "paths": [],
-      "revision": "bcbe0a88a47986a3995cc7777683304203e7e1a2",
+      "revision": "e18970099c95ab11f90a34a8fd1f80bb3c795f47",
       "source": "https://github.com/haexmas/atoms",
       "speckit": {
         "cli_version": "not-run",
-        "declaration_fingerprint": "sha256:59dc1a25ffaef3cba1402486ff02ff787f18870bd3ea63b3c6af71541ff6d88a",
+        "declaration_fingerprint": "sha256:0b6c1019db9cbe9fdeaf7dfb893ff58cea4e7951577d915b17c902297d19b039",
         "outcomes": {
           "agy": "skipped",
           "alquimia": "skipped",
