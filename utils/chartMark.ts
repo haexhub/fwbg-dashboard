@@ -10,6 +10,15 @@ export interface ChartMark {
   targetPrice: number;
 }
 
+/** A straight line, e.g. the side of a triangle or a stop level. */
+export interface ChartLine {
+  start: number;
+  startPrice: number;
+  end: number;
+  endPrice: number;
+  color: string;
+}
+
 const MARK_GROUP = "chart-mark";
 
 /** Parse `start,end,low,high,target,targetPrice` (times in ms); null if malformed. */
@@ -24,13 +33,47 @@ export function parseChartMark(value: string | undefined): ChartMark | null {
   return { start, end, low, high, target, targetPrice };
 }
 
+/** Parse `start,price,end,price,rrggbb` lines joined by `;`; empty if any is malformed. */
+export function parseChartLines(value: string | undefined): ChartLine[] {
+  const lines = (value ? value.split(";") : []).map((line) => {
+    const parts = line.split(",");
+    const [start, startPrice, end, endPrice] = parts
+      .slice(0, 4)
+      .map((part) => (part.trim() ? Number(part) : NaN)) as [number, number, number, number];
+    const valid =
+      parts.length === 5 &&
+      [start, startPrice, end, endPrice].every(Number.isFinite) &&
+      start < end &&
+      /^[0-9a-f]{6}$/i.test(parts[4]!);
+    return valid ? { start, startPrice, end, endPrice, color: `#${parts[4]}` } : null;
+  });
+  return lines.every((line) => line !== null) ? lines : [];
+}
+
+/** Draw the lines and show them with context. */
+export function showChartLines(chart: Chart, lines: ChartLine[]) {
+  chart.removeOverlay({ groupId: MARK_GROUP });
+  for (const line of lines) {
+    chart.createOverlay({
+      name: "segment",
+      groupId: MARK_GROUP,
+      lock: true,
+      points: [
+        { timestamp: line.start, value: line.startPrice },
+        { timestamp: line.end, value: line.endPrice },
+      ],
+      styles: { line: { color: line.color, size: 2 } },
+    });
+  }
+  showSpan(
+    chart,
+    Math.min(...lines.map((line) => line.start)),
+    Math.max(...lines.map((line) => line.end)),
+  );
+}
+
 /** Draw the mark and show it with as much context on each side as it is wide. */
 export function showChartMark(chart: Chart, mark: ChartMark) {
-  const times = chart.getDataList().map((bar) => bar.timestamp);
-  const first = times.findIndex((time) => time >= mark.start);
-  const last = times.findIndex((time) => time >= mark.target);
-  if (first < 0 || last < 0) return;
-
   chart.removeOverlay({ groupId: MARK_GROUP });
   chart.createOverlay({
     name: "rect",
@@ -51,7 +94,15 @@ export function showChartMark(chart: Chart, mark: ChartMark) {
     ],
     styles: { line: { color: "#f59e0b", size: 2 } },
   });
+  showSpan(chart, mark.start, mark.target);
+}
 
+/** Scroll so that the span has as much context on each side as it is wide. */
+function showSpan(chart: Chart, start: number, end: number) {
+  const times = chart.getDataList().map((bar) => bar.timestamp);
+  const first = times.findIndex((time) => time >= start);
+  const last = times.findIndex((time) => time >= end);
+  if (first < 0 || last < 0) return;
   const context = last - first + 1;
   const width = chart.getSize("candle_pane", "main")?.width ?? 1000;
   chart.setBarSpace(Math.min(14, Math.max(2, width / (context * 3))));
