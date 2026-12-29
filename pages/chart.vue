@@ -54,6 +54,7 @@ const {
   queryRunId,
   queryIndicators,
   queryStrategy,
+  queryMark,
   queryDropFlatBars,
   syncToUrl,
   syncIndicatorsToUrl,
@@ -360,8 +361,18 @@ let _overlayLoaded = false;
 let _stateRestored = false;
 let _indicatorsRestored = false;
 
+const chartMark = computed(() => parseChartMark(queryMark.value));
+
+function applyChartMark() {
+  const chart = getChart();
+  if (!chart || !chartMark.value) return;
+  if (source.value !== querySource.value || symbol.value !== querySymbol.value) return;
+  showChartMark(chart, chartMark.value);
+}
+
 function handleDataLoaded(count: number) {
   if (count === 0) return;
+  nextTick(applyChartMark);
 
   if (!_stateRestored) {
     _stateRestored = true;
@@ -603,7 +614,7 @@ watch(
               :chart-type="chartType"
               :price-precision="pricePrecision"
               :active-drawing-tool="activeDrawingTool"
-              :load-all="!!queryRunId"
+              :load-all="!!queryRunId || !!chartMark"
               :drop-flat-bars="queryDropFlatBars"
               @crosshair-change="crosshairData = $event"
               @drawing-cancelled="setDrawingTool(null)"
