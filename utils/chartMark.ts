@@ -20,6 +20,7 @@ export interface ChartLine {
 }
 
 const MARK_GROUP = "chart-mark";
+const LINES_GROUP = "chart-lines";
 
 /** Parse `start,end,low,high,target,targetPrice` (times in ms); null if malformed. */
 export function parseChartMark(value: string | undefined): ChartMark | null {
@@ -52,11 +53,11 @@ export function parseChartLines(value: string | undefined): ChartLine[] {
 
 /** Draw the lines and show them with context. */
 export function showChartLines(chart: Chart, lines: ChartLine[]) {
-  chart.removeOverlay({ groupId: MARK_GROUP });
+  chart.removeOverlay({ groupId: LINES_GROUP });
   for (const line of lines) {
     chart.createOverlay({
       name: "segment",
-      groupId: MARK_GROUP,
+      groupId: LINES_GROUP,
       lock: true,
       points: [
         { timestamp: line.start, value: line.startPrice },

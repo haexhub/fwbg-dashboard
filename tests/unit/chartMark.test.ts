@@ -1,5 +1,6 @@
+import type { Chart } from "klinecharts";
 import { describe, it, expect } from "vitest";
-import { parseChartLines, parseChartMark } from "../../utils/chartMark";
+import { parseChartLines, parseChartMark, showChartLines, showChartMark } from "../../utils/chartMark";
 
 describe("parseChartMark", () => {
   it("reads box and target", () => {
@@ -45,5 +46,25 @@ describe("parseChartLines", () => {
     "1000,1.1,2000,1.2,3b82f6;",
   ])("ignores malformed lines: %s", (value) => {
     expect(parseChartLines(value)).toEqual([]);
+  });
+});
+
+describe("drawing", () => {
+  it("keeps the mark when lines are drawn too, and replaces both on a reload", () => {
+    let groups: string[] = [];
+    const chart = {
+      createOverlay: ({ groupId }: { groupId: string }) => groups.push(groupId),
+      removeOverlay: ({ groupId }: { groupId: string }) => {
+        groups = groups.filter((group) => group !== groupId);
+      },
+      getDataList: () => [],
+    } as unknown as Chart;
+    const mark = parseChartMark("1000,2000,1.1,1.2,3000,1.3")!;
+    const lines = parseChartLines("1000,1.1,2000,1.2,3b82f6");
+    for (let load = 0; load < 2; load++) {
+      showChartMark(chart, mark);
+      showChartLines(chart, lines);
+    }
+    expect(groups).toHaveLength(3);
   });
 });
