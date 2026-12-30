@@ -103,7 +103,8 @@ function showSpan(chart: Chart, start: number, end: number) {
   const times = chart.getDataList().map((bar) => bar.timestamp);
   const first = times.findIndex((time) => time >= start);
   const last = times.findIndex((time) => time >= end);
-  if (first < 0 || last < 0) return;
+  // Outside the loaded bars there is nothing to show; leave the view alone.
+  if (first < 0 || last < 0 || times[0]! > end) return;
   const context = last - first + 1;
   const width = chart.getSize("candle_pane", "main")?.width ?? 1000;
   chart.setBarSpace(Math.min(14, Math.max(2, width / (context * 3))));

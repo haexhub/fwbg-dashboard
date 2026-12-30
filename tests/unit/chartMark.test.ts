@@ -67,4 +67,22 @@ describe("drawing", () => {
     }
     expect(groups).toHaveLength(3);
   });
+
+  it.each([
+    { bars: [500, 1000, 2000, 3000, 4000], scrolled: true },
+    { bars: [5000, 6000], scrolled: false },
+    { bars: [500, 900], scrolled: false },
+  ])("moves the view only to loaded bars: $bars", ({ bars, scrolled }) => {
+    let calls = 0;
+    const chart = {
+      createOverlay: () => null,
+      removeOverlay: () => true,
+      getDataList: () => bars.map((timestamp) => ({ timestamp })),
+      getSize: () => ({ width: 1000 }),
+      setBarSpace: () => {},
+      scrollToDataIndex: () => calls++,
+    } as unknown as Chart;
+    showChartMark(chart, parseChartMark("1000,2000,1.1,1.2,3000,1.3")!);
+    expect(calls > 0).toBe(scrolled);
+  });
 });
