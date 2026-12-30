@@ -35,12 +35,25 @@ It does **not** fire for renames, in-place edits, trivial inline expressions, or
    - If bootstrap or refresh fails, warn, continue with the consultation/authoring flow, and flag the incomplete refresh for a later manual check. The failure MUST NOT block authoring.
    - These tracked-branch checks hold even when the git hooks are not installed or were bypassed (e.g. `git commit --no-verify`).
 2. **Query the graph** for candidates using plain `graphify` CLI invocations — `graphify query "<intent>"`, `graphify path <from> <to>`, `graphify explain <symbol>`. Do **not** substitute any single harness's slash-command syntax; the rule reads correctly regardless of which harness loads it.
+   - The graph matches mostly on names, so an empty answer does not show that nothing exists. For a rule (a check, a limit, a list of values), also search the text for the values any implementation of it has to contain.
+   - The graph can miss calls between files; for Rust it does. Before you rely on a list of callers of a Rust artifact, you MUST also search the text for its name.
 3. **Evaluate every candidate** the graph returns, including artifacts that are **unexported**, **incomplete**, or **not currently reachable from public surfaces** — they still count. A candidate you cannot import from outside the module is still a candidate to extend, not a reason to duplicate.
 4. **Decide, transparently**:
    - **Already covered as-is** → an existing artifact does what you need without changes: use it directly. This is reuse, not authoring, so no proposal is needed; name the artifact you reused.
    - **Identical or near-identical, but needs a change** → propose extending the existing artifact using the Refactor Proposal Format below. Do not silently duplicate.
    - **Borderline** (not clearly identical/near-identical, not clearly independent) — or extending the existing artifact would risk scope creep — → **stop and ask the operator**. Do not decide autonomously.
    - **Clearly independent** → author the new artifact; briefly note in the response which candidates you evaluated and why they did not match.
+5. **Check what was added, before handing off.** List every named artifact the change adds (from the diff, including untracked files and the work of subagents) and repeat the search for each one, now by what its finished body does. Compare the listed artifacts with each other too: the graph of a feature branch contains none of them, so it cannot show that two of them do the same.
+   - Where another artifact covers it as it is, use that one and delete the new one. Where it would need a change, step 4 applies.
+   - Name each remaining new artifact in the handoff, with the nearest candidate and why it did not fit. For a change that adds none, say nothing.
+
+## Rules that must hold everywhere
+
+A rule that exists once can still be missed by the code that should call it. When the change fixes a place that skipped a shared rule, or finds the same rule written more than once:
+
+- Search for every other place the rule applies to and fix those in the same change, or list them for the operator when that would grow the change too far.
+- Propose a guard that fails without anyone remembering the rule, using what the project already has: a lint rule or CI check that names the function to use, or, for security and data loss, a type that only the check can create. Another sentence of prose is not such a guard.
+- Where several systems, clients or platforms share the data, the rule is the same on all of them. A variant per platform is a duplicate, not a special case, unless the operator decided it.
 
 ## Refuse-then-propose format
 
@@ -80,6 +93,7 @@ Treat these as strong signals that the rule is about to be violated:
 - Ten or more lines copied from somewhere else "just to adapt slightly".
 - The internal thought *"similar but different enough"* — this framing is almost always wrong; treat it as a trigger to query the graph, not as a decision.
 - Starting to type `function helper(…)` without having checked the graph first.
+- Two checks in a row that refuse almost the same input, or a shared check left out because it is "a bit too strict here".
 
 When any of these fire, **stop** and run the consult step before proceeding.
 
@@ -108,6 +122,6 @@ FR-010 requires this rule's freshness guarantee to hold even when the `post-comm
 
 ## Non-goals of this principle
 
-- This principle does **not** rewrite existing duplicates already in the codebase — its scope is *new* authoring only.
+- This principle does **not** rewrite existing duplicates already in the codebase — its scope is *new* authoring. Copies of a rule that the change itself touches are the exception, see "Rules that must hold everywhere".
 - It does **not** replace human code review; borderline calls escalate to the operator, not to another agent.
 - It does **not** require the graph to be complete or perfect — a stale-but-present graph is still useful, and the freshness backstop above bounds staleness on tracked branches.

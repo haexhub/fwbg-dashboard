@@ -8,16 +8,18 @@
         "com.github.haexmas.atoms.coding-guideline-python",
         "com.github.haexmas.atoms.coding-guideline-rust",
         "com.github.haexmas.atoms.general-coding",
+        "com.github.haexmas.atoms.git-workflow",
         "com.github.haexmas.atoms.graphify-first-authoring",
         "com.github.haexmas.atoms.haex-vault",
+        "com.github.haexmas.atoms.harness-governance",
         "com.github.haexmas.atoms.nix-devshell-base",
         "com.github.haexmas.atoms.nix-nodejs",
         "com.github.haexmas.atoms.nix-rust",
         "com.github.haexmas.atoms.ponytail",
-        "com.github.haexmas.atoms.spaex-constitution",
+        "com.github.haexmas.atoms.repo-safety",
         "com.github.haexmas.atoms.speckit"
       ],
-      "revision": "a6e6a0a2d49a7f69b7216573e34f88a26733fb82",
+      "revision": "206be7d5dddf00c5e88cf8a5ed2faa5cabadd148",
       "source": "https://github.com/haexmas/atoms"
     }
   ],

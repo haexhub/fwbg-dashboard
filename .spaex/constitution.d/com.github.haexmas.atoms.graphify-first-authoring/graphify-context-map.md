@@ -22,12 +22,32 @@ full repository dump to be copied into the agent context.
 
 ## Context-map operation
 
-For any question about the codebase — what something does, where it lives,
-how pieces relate, which existing artifact might already satisfy a request,
-or how to trace a symptom back to its source — the agent SHOULD run this
-operation first, before a raw `grep`/`rg` search or broad file reads. This
-includes exploratory lookups incidental to a larger task, not only questions
-phrased as the task itself.
+The graph holds named code artifacts and the relations between them. It
+answers **structural questions** and does not answer **literal questions**.
+
+For a structural question, the agent SHOULD run this operation first,
+before a raw `grep`/`rg` search or broad file reads:
+
+- where a symbol is defined, used or called from;
+- how two parts of the code relate, or what a change to one of them reaches;
+- which existing artifact might already serve a purpose (the question the
+  graphify-first authoring rule asks);
+- how a symptom traces back through calls to its source.
+
+This includes exploratory lookups incidental to a larger task, not only
+questions phrased as the task itself.
+
+For a literal question, the agent SHOULD search the text directly (`rg`, or
+`ast-grep` for a syntax pattern) and skip the graph:
+
+- an exact string, an error message, a log line;
+- a configuration key, an environment variable, a file name;
+- documentation, comments, specifications and other prose;
+- anything asked in words that name no code artifact.
+
+A question that mixes both ("where are skills and MCP servers loaded?") is
+structural once it names the artifact: find the name by searching the text,
+then ask the graph about that name.
 
 Perform this operation:
 
@@ -48,6 +68,9 @@ Perform this operation:
    the task.
 5. If the result is truncated or ambiguous, narrow the question or make one
    additional focused query. Do not compensate by dumping the repository.
+6. If the result is unrelated to the intent, do not rephrase it again and
+   again: after one narrower query, search the text and say that the graph did
+   not answer.
 
 The resulting map SHOULD preserve, when available:
 
@@ -57,9 +80,10 @@ The resulting map SHOULD preserve, when available:
 - source locations for every claim; and
 - an explicit truncation or failed-consultation note.
 
-The only exemption is a local one-file edit at a symbol whose location the
-agent already has from earlier in the same task. Any other exploration —
-including a first look for a symbol or "where is X defined" — should default
-to graphify before a raw grep. For authoring a new named artifact, the
+A structural question needs no graph query for a
+local one-file edit at a symbol whose location the agent already has from
+earlier in the same task. Any other structural exploration — including a first
+look for a symbol or "where is X defined" — should default to graphify before
+a raw grep. For authoring a new named artifact, the
 graphify-first authoring rule still applies even when a context map would be
 unnecessary.

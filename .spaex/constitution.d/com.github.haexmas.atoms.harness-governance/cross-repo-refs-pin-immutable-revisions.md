@@ -1,7 +1,7 @@
 ---
 id: cross-repo-refs-pin-immutable-revisions
 kind: constitution_fragment
-atom_source: atoms.spaex-constitution
+atom_source: atoms.harness-governance
 modality: MUST
 tags: [reproducibility, cross-repo]
 ---

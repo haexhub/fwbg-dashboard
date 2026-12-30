@@ -1,7 +1,7 @@
 ---
 id: conventional-commit-messages
 kind: constitution_fragment
-atom_source: atoms.spaex-constitution
+atom_source: atoms.git-workflow
 modality: MUST
 tags: [workflow, git]
 ---

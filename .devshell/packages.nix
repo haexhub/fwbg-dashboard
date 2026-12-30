@@ -18,15 +18,50 @@ let
     doCheck = false;
   };
 
-  # Only the driver binary of webkitgtk, never the library. The app links the host's
-  # webkit2gtk-4.1 (see the haex-vault molecule's README), and putting `webkitgtk_4_1` itself into the
-  # devShell would put its `lib/` on LD_LIBRARY_PATH and its `.pc` files on PKG_CONFIG_PATH and
-  # push the host's WebKit aside. The driver speaks WebKit's automation protocol to the app, so it
-  # has to be the same version as the host's WebKit: the `version` file lets a runner check that.
-  webkit-webdriver = pkgs.runCommand "webkit-webdriver-${pkgs.webkitgtk_4_1.version}" { } ''
-    mkdir -p $out/bin $out/share/webkit-webdriver
-    ln -s ${pkgs.webkitgtk_4_1}/bin/WebKitWebDriver $out/bin/WebKitWebDriver
-    echo ${pkgs.webkitgtk_4_1.version} > $out/share/webkit-webdriver/version
+  # The GL stack of the app and its WebKit processes: Nix's Mesa, the way nixGL does it on a host
+  # that is not NixOS. A Nix-linked program cannot use the host's GL drivers (they belong to the
+  # host's libc), and Mesa's drivers find the GPU through the kernel alone. Set per command, not in
+  # the whole devShell: a host program started from the shell would load Nix's libEGL instead of
+  # its own. The NVIDIA CUDA driver is the one library that must still come from the host, since it
+  # has to match the loaded kernel module; it needs only an old libc, and only its files (not the
+  # host's whole library folder) are put on the search path.
+  haex-nix-gl = pkgs.writeShellApplication {
+    name = "haex-nix-gl";
+    text = ''
+      export __EGL_VENDOR_LIBRARY_FILENAMES=${pkgs.mesa}/share/glvnd/egl_vendor.d/50_mesa.json
+      export LIBGL_DRIVERS_PATH=${pkgs.mesa}/lib/dri
+      export GBM_BACKENDS_PATH=${pkgs.mesa}/lib/gbm
+      library_path=${pkgs.lib.makeLibraryPath [ pkgs.mesa pkgs.libglvnd ]}
+      nvidia="''${XDG_RUNTIME_DIR:-/tmp}/haex-nix-gl-nvidia-$(id -u)"
+      for folder in /run/opengl-driver/lib /usr/lib/x86_64-linux-gnu /usr/lib64 /usr/lib; do
+        if [ -e "$folder/libcuda.so.1" ]; then
+          mkdir -p "$nvidia"
+          if [ -L "$nvidia" ] || [ ! -O "$nvidia" ]; then
+            echo "refusing unsafe NVIDIA driver directory: $nvidia" >&2
+            exit 1
+          fi
+          chmod 700 "$nvidia"
+          for file in "$folder"/libcuda.so* "$folder"/libnvidia-ptxjitcompiler.so* \
+            "$folder"/libnvidia-nvvm.so*; do
+            if [ -e "$file" ]; then ln -sfn "$file" "$nvidia/''${file##*/}"; fi
+          done
+          library_path="$library_path:$nvidia"
+          break
+        fi
+      done
+      export LD_LIBRARY_PATH="$library_path''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+      exec "$@"
+    '';
+  };
+
+  # Opens a link in the host's browser. The app started from the devShell inherits its
+  # LD_LIBRARY_PATH, and a host browser that inherits it loads Nix libraries against the host's older
+  # libc and exits at once, while the app's `xdg-open` call still succeeds. So this `xdg-open` stands
+  # in front of the host's one, drops the variable and hands over to the next `xdg-open` on PATH.
+  haex-xdg-open = pkgs.writeShellScriptBin "xdg-open" ''
+    unset LD_LIBRARY_PATH
+    PATH=''${PATH//"''${0%/*}:"/}
+    exec xdg-open "$@"
   '';
 
   # The Android SDK for `tauri android init/build`: one platform, the build tools Gradle asks for,
@@ -160,11 +195,16 @@ let
   cuda-env = pkgs.makeSetupHook { name = "haex-cuda-env"; } (
     pkgs.writeText "haex-cuda-env.sh" ''
       export CUDA_LIBRARY_PATH=${cudaStatic}
+      # The host's /etc/profile.d/cuda.sh sets NVCC_CCBIN to the host g++ and CUDA_PATH to /opt/cuda. nvcc
+      # then preprocesses with a compiler that cannot see the Nix headers ("cuda_runtime.h: No such
+      # file"). A devShell cannot unset an inherited variable, so it overrides both.
+      export NVCC_CCBIN=${pkgs.cudaPackages.backendStdenv.cc}/bin/g++
+      export CUDA_PATH=${pkgs.cudatoolkit}
     ''
   );
 in
-# WebKitGTK and Xvfb are Linux-only; the other platforms have their own drivers.
-pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ tauri-driver webkit-webdriver ]
+# WebKitGTK, Mesa and Xvfb are Linux-only; the other platforms have their own drivers.
+pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ tauri-driver haex-nix-gl haex-xdg-open ]
 ++ pkgs.lib.optionals androidHost [ androidSdk android-env ]
 ++ pkgs.lib.optionals emulatorHost [ haex-emulator chromedriver ]
 ++ pkgs.lib.optionals cudaHost [ cuda-env ]

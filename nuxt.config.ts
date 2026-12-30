@@ -13,6 +13,11 @@ export default defineNuxtConfig({
   // variants), so a light OS preference must not switch the UI to light.
   colorMode: { preference: "dark", fallback: "dark" },
 
+  // klinecharts reads `window` on import, so opening the chart directly cannot render on the server.
+  routeRules: {
+    "/chart": { ssr: false },
+  },
+
   runtimeConfig: {
     dataPath: process.env.DATA_PATH || "./data",
     accountsPath: process.env.ACCOUNTS_PATH || "/app/accounts",
