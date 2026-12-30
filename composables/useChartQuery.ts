@@ -19,6 +19,8 @@ import { useDebounceFn } from "@vueuse/core";
  *   rangeUseOpenClose "1" when enabled — omitted otherwise
  *   sessionIds        comma-separated session id list — omitted when empty
  *   indicators        JSON array of active indicators — omitted when empty
+ *   mark              box and following move to highlight, see utils/chartMark (preserved, not written here)
+ *   lines             straight lines to draw, see utils/chartMark (preserved, not written here)
  *   run               trade-overlay run id (preserved but not written here)
  */
 
@@ -61,6 +63,8 @@ export function useChartQuery() {
   const queryRunId             = computed(() => route.query.run               as string | undefined);
   const queryIndicators        = computed(() => route.query.indicators        as string | undefined);
   const queryStrategy          = computed(() => route.query.strategy          as string | undefined);
+  const queryMark              = computed(() => route.query.mark              as string | undefined);
+  const queryLines             = computed(() => route.query.lines             as string | undefined);
   const queryDropFlatBars      = computed(() => route.query.dropFlatBars === "1");
 
   // ── Debounced URL sync ──
@@ -73,6 +77,9 @@ export function useChartQuery() {
     if (queryRunId.value) query.run = queryRunId.value;
     // Preserve strategy reference
     if (queryStrategy.value) query.strategy = queryStrategy.value;
+    // Preserve mark and lines only while their chart is shown: the prices belong to one symbol
+    if (queryMark.value && state.symbol === querySymbol.value) query.mark = queryMark.value;
+    if (queryLines.value && state.symbol === querySymbol.value) query.lines = queryLines.value;
     // Preserve drop-flat-bars flag
     if (queryDropFlatBars.value) query.dropFlatBars = "1";
 
@@ -129,6 +136,8 @@ export function useChartQuery() {
     queryRunId,
     queryIndicators,
     queryStrategy,
+    queryMark,
+    queryLines,
     queryDropFlatBars,
     syncToUrl,
     syncIndicatorsToUrl,
