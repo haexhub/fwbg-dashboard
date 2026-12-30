@@ -178,6 +178,15 @@ const columns: TableColumn<RunSummary>[] = [
       <h2 class="text-xl font-semibold text-white">Runs</h2>
       <div class="flex items-center gap-2">
         <UButton
+          v-if="selected.size >= 2"
+          icon="i-heroicons-chart-bar-square"
+          color="primary"
+          variant="ghost"
+          @click="navigateTo(`/analytics/compare?runs=${[...selected].join(',')}`)"
+        >
+          {{ selected.size }} vergleichen
+        </UButton>
+        <UButton
           v-if="selected.size > 0"
           icon="i-heroicons-trash"
           color="error"

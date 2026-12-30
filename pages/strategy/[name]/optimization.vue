@@ -49,6 +49,84 @@ function removeRegimeFilterGrid() {
   }
 }
 
+// ── Indicator Grid ──────────────────────────────────────────────────────────
+const pipelineIndicators = computed(() =>
+  config.value?.pipeline?.indicators?.map((i) => i.name) ?? [],
+);
+
+const newIndicatorName = ref("");
+const newParamName = ref<Record<string, string>>({});
+const newParamValue = ref<Record<string, string>>({});
+
+function addIndicatorToGrid() {
+  if (!config.value?.optimization) return;
+  if (!config.value.optimization.indicator_grid) {
+    config.value.optimization.indicator_grid = {};
+  }
+  const name = newIndicatorName.value;
+  if (!name) return;
+  if (!config.value.optimization.indicator_grid[name]) {
+    config.value.optimization.indicator_grid[name] = {};
+  }
+  newIndicatorName.value = "";
+}
+
+function removeIndicatorFromGrid(name: string) {
+  if (!config.value?.optimization?.indicator_grid) return;
+  delete config.value.optimization.indicator_grid[name];
+  if (Object.keys(config.value.optimization.indicator_grid).length === 0) {
+    config.value.optimization.indicator_grid = undefined;
+  }
+}
+
+function addParamToIndicator(indName: string) {
+  const paramName = newParamName.value[indName]?.trim();
+  if (!paramName || !config.value?.optimization?.indicator_grid?.[indName]) return;
+  if (!config.value.optimization.indicator_grid[indName][paramName]) {
+    config.value.optimization.indicator_grid[indName][paramName] = [];
+  }
+  newParamName.value[indName] = "";
+}
+
+function removeParam(indName: string, paramName: string) {
+  if (!config.value?.optimization?.indicator_grid?.[indName]) return;
+  delete config.value.optimization.indicator_grid[indName][paramName];
+}
+
+function addGridValue(indName: string, paramName: string) {
+  const key = `${indName}.${paramName}`;
+  const raw = newParamValue.value[key]?.trim();
+  if (!raw) return;
+  const parsed = isNaN(Number(raw)) ? raw : Number(raw);
+  config.value?.optimization?.indicator_grid?.[indName]?.[paramName]?.push(parsed);
+  newParamValue.value[key] = "";
+}
+
+function removeGridValue(indName: string, paramName: string, vi: number) {
+  config.value?.optimization?.indicator_grid?.[indName]?.[paramName]?.splice(vi, 1);
+}
+
+function removeIndicatorGrid() {
+  if (config.value?.optimization) {
+    config.value.optimization.indicator_grid = undefined;
+  }
+}
+
+// Available indicators: those in pipeline but not yet in the grid
+const availableIndicators = computed(() =>
+  pipelineIndicators.value.filter(
+    (name) => !config.value?.optimization?.indicator_grid?.[name],
+  ),
+);
+
+// Available params: those on the indicator but not yet in the grid
+function availableParams(indName: string): string[] {
+  const ind = config.value?.pipeline?.indicators?.find((i) => i.name === indName);
+  if (!ind?.params) return [];
+  const gridParams = Object.keys(config.value?.optimization?.indicator_grid?.[indName] ?? {});
+  return Object.keys(ind.params).filter((p) => !gridParams.includes(p));
+}
+
 // ── Grid Combinations Count ─────────────────────────────────────────────────
 const gridCombinations = computed(() => {
   if (!config.value) return 0;
@@ -68,6 +146,18 @@ const gridCombinations = computed(() => {
       if (cond.values.length > 0) combos *= cond.values.length;
     }
   }
+
+  // Indicator grid: cartesian product of all param value lists per indicator
+  if (opt.indicator_grid) {
+    for (const paramGrid of Object.values(opt.indicator_grid)) {
+      let indCombos = 1;
+      for (const values of Object.values(paramGrid)) {
+        if (values.length > 0) indCombos *= values.length;
+      }
+      combos *= indCombos;
+    }
+  }
+
   return combos;
 });
 </script>
@@ -146,7 +236,7 @@ const gridCombinations = computed(() => {
             </div>
 
             <div class="flex gap-2">
-              <UInput v-model="cond.column" placeholder="Spalte (z.B. trend_adx_14)" class="flex-1" />
+              <UInput v-model="cond.column" placeholder="Spalte (z.B. adx_14)" class="flex-1" />
               <USelect v-model="cond.operator" :items="OPERATORS" class="w-24" />
             </div>
 
@@ -189,6 +279,98 @@ const gridCombinations = computed(() => {
       </UCard>
       <UButton v-else variant="soft" icon="i-heroicons-plus" @click="addCondition">
         Regime Filter Grid hinzufügen
+      </UButton>
+
+      <!-- Indicator Grid -->
+      <UCard v-if="config.optimization?.indicator_grid">
+        <template #header>
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-medium text-white">Indicator Grid</h3>
+            <UButton icon="i-heroicons-trash" variant="ghost" color="error" @click="removeIndicatorGrid">
+              Entfernen
+            </UButton>
+          </div>
+        </template>
+
+        <div class="space-y-4">
+          <div
+            v-for="(paramGrid, indName) in config.optimization.indicator_grid"
+            :key="indName"
+            class="border border-gray-700 rounded-lg p-3 space-y-3"
+          >
+            <div class="flex items-center gap-2">
+              <UIcon name="i-heroicons-chart-bar" class="w-4 h-4 text-emerald-400" />
+              <span class="text-sm font-medium text-white">{{ indName }}</span>
+              <div class="flex-1" />
+              <UButton icon="i-heroicons-trash" variant="ghost" color="error" size="xs" @click="removeIndicatorFromGrid(indName as string)" />
+            </div>
+
+            <!-- Params -->
+            <div
+              v-for="(values, paramName) in paramGrid"
+              :key="paramName"
+              class="ml-4 space-y-1"
+            >
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-gray-400 font-mono">{{ paramName }}</span>
+                <div class="flex-1" />
+                <UButton icon="i-heroicons-x-mark" variant="ghost" color="error" size="xs" @click="removeParam(indName as string, paramName as string)" />
+              </div>
+              <div class="flex flex-wrap gap-2 items-center">
+                <UBadge
+                  v-for="(val, vi) in values"
+                  :key="vi"
+                  variant="subtle"
+                  color="neutral"
+                  size="md"
+                  class="cursor-pointer"
+                  @click="removeGridValue(indName as string, paramName as string, vi)"
+                >
+                  {{ val }}
+                  <UIcon name="i-heroicons-x-mark" class="ml-1 w-3 h-3" />
+                </UBadge>
+                <div class="flex gap-1">
+                  <UInput
+                    v-model="newParamValue[`${indName}.${paramName}`]"
+                    placeholder="+"
+                    class="w-20"
+                    @keydown.enter="addGridValue(indName as string, paramName as string)"
+                  />
+                  <UButton variant="ghost" size="xs" @click="addGridValue(indName as string, paramName as string)">+</UButton>
+                </div>
+              </div>
+            </div>
+
+            <!-- Add param -->
+            <div class="ml-4 flex gap-1">
+              <USelect
+                v-model="newParamName[indName as string]"
+                :items="availableParams(indName as string)"
+                placeholder="Parameter..."
+                class="flex-1"
+              />
+              <UButton variant="soft" size="xs" icon="i-heroicons-plus" @click="addParamToIndicator(indName as string)">
+                Param
+              </UButton>
+            </div>
+          </div>
+
+          <!-- Add indicator -->
+          <div v-if="availableIndicators.length" class="flex gap-1">
+            <USelect v-model="newIndicatorName" :items="availableIndicators" placeholder="Indicator..." class="flex-1" />
+            <UButton variant="soft" icon="i-heroicons-plus" @click="addIndicatorToGrid">
+              Indicator
+            </UButton>
+          </div>
+        </div>
+      </UCard>
+      <UButton
+        v-else-if="pipelineIndicators.length"
+        variant="soft"
+        icon="i-heroicons-plus"
+        @click="config!.optimization!.indicator_grid = {}"
+      >
+        Indicator Grid hinzufügen
       </UButton>
 
     </div>

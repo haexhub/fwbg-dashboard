@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { statusColor } from "~/types/strategy";
 import { aggregatePerformance } from "~/composables/useRunPerformance";
+import { useStrategyDraftStore } from "~/stores/strategyDraft";
 
 definePageMeta({ ssr: false });
+
+const draft = useStrategyDraftStore();
 
 const route = useRoute();
 const runId = computed(() => route.params.id as string);
@@ -55,6 +58,11 @@ const strategyName = computed(
   () => progress.value?.strategy_name ?? detail.value?.strategy?.name,
 );
 
+// Init draft store when strategy name is available
+watch(strategyName, (name) => {
+  if (name) draft.init(name);
+}, { immediate: true });
+
 // When run completes, load performance data
 watch(isTerminal, (terminal) => {
   if (terminal && progress.value?.status === "completed") {
@@ -98,6 +106,16 @@ const analysisSymbol = computed(() => {
   if (selectedTab.value !== "all") return selectedTab.value;
   return gridDetails.value[0]?.symbol ?? "";
 });
+
+const tradeAnalytics = computed(() => {
+  const sym = analysisSymbol.value;
+  if (!sym) return null;
+  const gd = gridDetails.value.find((d) => d.symbol === sym);
+  return gd?.trade_analytics ?? null;
+});
+
+// Strategic run-level suggestions
+const { recommendations: runSuggestions } = useRunSuggestions(detail, performance, gridDetails);
 </script>
 
 <template>
@@ -245,6 +263,14 @@ const analysisSymbol = computed(() => {
           :symbol="analysisSymbol"
         />
 
+        <!-- Trade Analytics (MAE/MFE, SL/TP Potential) -->
+        <PerformanceTradeAnalytics
+          v-if="tradeAnalytics || runSuggestions.length"
+          :data="tradeAnalytics"
+          :strategy-name="strategyName"
+          :extra-recommendations="runSuggestions"
+        />
+
         <!-- Feature Discovery -->
         <PerformanceFeatureDiscovery
           v-if="analysisSymbol"
@@ -254,5 +280,8 @@ const analysisSymbol = computed(() => {
         />
       </template>
     </template>
+
+    <!-- Strategy Draft floating bar + modal -->
+    <PerformanceStrategyDraft />
   </div>
 </template>

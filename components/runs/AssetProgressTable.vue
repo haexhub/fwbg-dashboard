@@ -8,12 +8,12 @@ defineProps<{
 
 function currentStage(asset: AssetProgress): StageProgress | null {
   if (!asset.stages?.length) return null;
-  return (
-    asset.stages.find((s) => s.status === "running") ??
-    asset.stages.filter((s) => s.status === "completed").pop() ??
-    asset.stages[0] ??
-    null
-  );
+  // Use the last running stage (most recent), not the first
+  const running = asset.stages.filter((s) => s.status === "running");
+  if (running.length) return running[running.length - 1]!;
+  const completed = asset.stages.filter((s) => s.status === "completed");
+  if (completed.length) return completed[completed.length - 1]!;
+  return asset.stages[0] ?? null;
 }
 
 function stageLabel(stage: StageProgress): string {

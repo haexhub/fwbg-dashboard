@@ -11,6 +11,9 @@ export interface GridDetail {
   walk_forward?: WalkForwardResult;
   monte_carlo?: MonteCarloResult;
 
+  // Trade analytics (MAE/MFE, SL/TP potential)
+  trade_analytics?: TradeAnalyticsData;
+
   // Unified metrics (top-level, merged from unified_metrics.json)
   pnl?: number;
   win_rate?: number;
@@ -67,6 +70,53 @@ export interface FoldDetail {
   best_config?: Record<string, unknown>;
   test_start?: string;
   test_end?: string;
+}
+
+export interface DistributionStats {
+  mean: number;
+  median: number;
+  max: number;
+  p75?: number;
+  p90?: number;
+}
+
+export interface SlPotential {
+  losers_analyzed: number;
+  would_reach_tp: number;
+  recovery_rate: number;
+  required_mae?: DistributionStats;
+  bars_to_tp?: { mean: number; median: number; max: number };
+}
+
+export interface TpPotential {
+  winners_analyzed: number;
+  with_significant_continuation: number;
+  continuation_rate: number;
+  continuation_mfe: DistributionStats;
+  reversal_depth: { mean: number; median: number };
+}
+
+export interface DirectionStats {
+  total: number;
+  wins: number;
+  win_rate: number;
+  pnl: number;
+  mae: DistributionStats | null;
+  mfe: DistributionStats | null;
+}
+
+export interface TradeAnalyticsData {
+  n_winners: number;
+  n_losers: number;
+  mae_winners: DistributionStats | null;
+  mae_losers: DistributionStats | null;
+  mfe_winners: DistributionStats | null;
+  mfe_losers: DistributionStats | null;
+  sl_potential?: SlPotential;
+  tp_potential?: TpPotential;
+  ct_breakdown?: Record<string, { wins: number; losses: number; pnl: number; total: number; win_rate: number }>;
+  long_stats?: DirectionStats;
+  short_stats?: DirectionStats;
 }
 
 export interface MonteCarloResult {

@@ -16,6 +16,37 @@ const customAssets = ref("");
 const description = ref("");
 const starting = ref(false);
 
+// Validate signal_rules vs pipeline indicators
+const missingIndicators = ref<string[]>([]);
+
+watch(
+  () => props.open,
+  async (isOpen) => {
+    if (!isOpen) return;
+    missingIndicators.value = [];
+    try {
+      const strategy = await $fetch<Record<string, any>>(
+        `/api/strategy/strategies/${props.strategyName}`,
+      );
+      const pipelineNames = new Set(
+        (strategy.pipeline?.indicators ?? []).map((ind: any) => ind.name),
+      );
+      const referencedIndicators = new Set<string>();
+      for (const dir of ["long", "short"]) {
+        const conditions = strategy.signal_rules?.[dir]?.conditions ?? [];
+        for (const c of conditions) {
+          if (c.indicator && !pipelineNames.has(c.indicator)) {
+            referencedIndicators.add(c.indicator);
+          }
+        }
+      }
+      missingIndicators.value = [...referencedIndicators];
+    } catch {
+      // Ignore validation errors — the run itself will report issues
+    }
+  },
+);
+
 const assetClassOptions = [
   { label: "FOREX", value: "FOREX" },
   { label: "INDEX", value: "INDEX" },
@@ -70,6 +101,22 @@ async function handleStart() {
         <div class="text-sm text-gray-400">
           Strategy:
           <span class="text-white font-medium">{{ strategyName }}</span>
+        </div>
+
+        <div
+          v-if="missingIndicators.length"
+          class="rounded-md border border-warning-500/40 bg-warning-500/10 p-3 text-sm"
+        >
+          <p class="font-medium text-warning-400 mb-1">
+            Fehlende Indikatoren in der Pipeline
+          </p>
+          <p class="text-gray-300 text-xs mb-2">
+            Signal-Rules referenzieren Indikatoren, die nicht in der Pipeline konfiguriert sind.
+            Der Run wird wahrscheinlich fehlschlagen.
+          </p>
+          <ul class="list-disc list-inside text-warning-300 text-xs space-y-0.5">
+            <li v-for="ind in missingIndicators" :key="ind">{{ ind }}</li>
+          </ul>
         </div>
 
         <UFormField label="Description (optional)">

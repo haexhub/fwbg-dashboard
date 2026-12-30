@@ -7,7 +7,9 @@ export default defineEventHandler(async (event) => {
   const symbol = getRouterParam(event, "symbol");
 
   const apiUrl = process.env.FWBG_API_URL || "http://localhost:8420";
-  const url = `${apiUrl}/api/runs/${id}/discovery/${symbol}`;
+  const query = getQuery(event);
+  const qs = query.force === "true" ? "?force=true" : "";
+  const url = `${apiUrl}/api/runs/${id}/discovery/${symbol}${qs}`;
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 300_000);

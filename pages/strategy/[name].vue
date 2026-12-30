@@ -27,10 +27,22 @@ const runModalOpen = ref(false);
 const commitModalOpen = ref(false);
 const commitMessage = ref("");
 
+// ── Git identity prompt ──
+const identityModalOpen = ref(false);
+const gitName = ref("");
+const gitEmail = ref("");
+const identityError = ref<string | null>(null);
+const identitySaving = ref(false);
+
 function openCommitModal() {
   commitMessage.value = "";
   saveError.value = null;
   commitModalOpen.value = true;
+}
+
+function isIdentityRequired(e: unknown): boolean {
+  const msg = e instanceof Error ? e.message : String(e);
+  return msg.includes("428") || msg.includes("identity_required");
 }
 
 async function handleCommit() {
@@ -41,9 +53,34 @@ async function handleCommit() {
     commitModalOpen.value = false;
     toast.add({ title: "Gespeichert", description: commitMessage.value || "Änderungen committed", color: "success" });
   } catch (e: unknown) {
-    saveError.value = e instanceof Error ? e.message : String(e);
+    if (isIdentityRequired(e)) {
+      commitModalOpen.value = false;
+      identityError.value = null;
+      identityModalOpen.value = true;
+    } else {
+      saveError.value = e instanceof Error ? e.message : String(e);
+    }
   } finally {
     saving.value = false;
+  }
+}
+
+async function handleSetIdentity() {
+  identitySaving.value = true;
+  identityError.value = null;
+  try {
+    await $fetch("/api/strategy/strategies/git/identity", {
+      method: "PUT",
+      body: { name: gitName.value.trim(), email: gitEmail.value.trim() },
+    });
+    identityModalOpen.value = false;
+    toast.add({ title: "Git-Identität gesetzt", color: "success" });
+    // Retry the commit
+    openCommitModal();
+  } catch (e: unknown) {
+    identityError.value = e instanceof Error ? e.message : String(e);
+  } finally {
+    identitySaving.value = false;
   }
 }
 
@@ -373,6 +410,41 @@ onKeyStroke("y", (e) => {
         <div class="flex justify-end gap-2">
           <UButton variant="ghost" color="neutral" @click="saveAsModalOpen = false">Abbrechen</UButton>
           <UButton :loading="saving" :disabled="!saveAsName.trim()" @click="handleSaveAs">
+            Speichern
+          </UButton>
+        </div>
+      </template>
+    </UModal>
+
+    <!-- Git Identity Modal -->
+    <UModal v-model:open="identityModalOpen">
+      <template #header>
+        <h3 class="text-base font-semibold text-white">Git-Identität konfigurieren</h3>
+      </template>
+      <template #body>
+        <div class="space-y-3">
+          <p class="text-sm text-gray-400">
+            Für Git-Commits wird ein Autor benötigt. Diese Einstellung gilt nur für das Strategies-Repo.
+          </p>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">Name</label>
+            <UInput v-model="gitName" placeholder="Max Mustermann" class="w-full" autofocus />
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">E-Mail</label>
+            <UInput v-model="gitEmail" placeholder="max@example.com" class="w-full" />
+          </div>
+          <p v-if="identityError" class="text-sm text-red-400">{{ identityError }}</p>
+        </div>
+      </template>
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <UButton variant="ghost" color="neutral" @click="identityModalOpen = false">Abbrechen</UButton>
+          <UButton
+            :loading="identitySaving"
+            :disabled="!gitName.trim() || !gitEmail.trim()"
+            @click="handleSetIdentity"
+          >
             Speichern
           </UButton>
         </div>

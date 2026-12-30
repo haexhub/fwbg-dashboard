@@ -11,7 +11,8 @@ const props = defineProps<{
   runDetail?: RunDetail;
 }>();
 
-const pluginStore = usePluginStore();
+const { $pinia } = useNuxtApp();
+const pluginStore = usePluginStore($pinia);
 const { plugins } = storeToRefs(pluginStore);
 
 function chartUrl(symbol: string): string {

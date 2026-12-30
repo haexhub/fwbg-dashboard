@@ -193,6 +193,7 @@ export interface StrategyConfig {
       }>;
     };
     model_hyperparameters_grid?: Record<string, unknown>[];
+    indicator_grid?: Record<string, Record<string, (number | string)[]>>;
   };
   assets?: {
     filter?: string[];
