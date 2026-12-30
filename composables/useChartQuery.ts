@@ -44,6 +44,11 @@ export interface ChartUrlState {
   sessionIds: string[];
 }
 
+/** A parameter given twice arrives as an array; treat it as malformed. */
+function singleValue(value: unknown): string | undefined {
+  return typeof value === "string" ? value : undefined;
+}
+
 export function useChartQuery() {
   const route = useRoute();
   const router = useRouter();
@@ -63,8 +68,8 @@ export function useChartQuery() {
   const queryRunId             = computed(() => route.query.run               as string | undefined);
   const queryIndicators        = computed(() => route.query.indicators        as string | undefined);
   const queryStrategy          = computed(() => route.query.strategy          as string | undefined);
-  const queryMark              = computed(() => route.query.mark              as string | undefined);
-  const queryLines             = computed(() => route.query.lines             as string | undefined);
+  const queryMark              = computed(() => singleValue(route.query.mark));
+  const queryLines             = computed(() => singleValue(route.query.lines));
   const queryDropFlatBars      = computed(() => route.query.dropFlatBars === "1");
 
   // ── Debounced URL sync ──

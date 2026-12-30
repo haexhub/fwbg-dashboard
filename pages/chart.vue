@@ -368,14 +368,19 @@ const chartLines = computed(() => parseChartLines(queryLines.value));
 function applyChartMark() {
   const chart = getChart();
   if (!chart) return;
-  if (source.value !== querySource.value || symbol.value !== querySymbol.value) return;
+  clearChartMark(chart);
+  // Without a source in the URL the page picks one, so only a differing one excludes the mark.
+  if (querySource.value && source.value !== querySource.value) return;
+  if (symbol.value !== querySymbol.value) return;
   if (chartMark.value) showChartMark(chart, chartMark.value);
   if (chartLines.value.length) showChartLines(chart, chartLines.value);
 }
 
+watch([queryMark, queryLines], applyChartMark);
+
 function handleDataLoaded(count: number) {
-  if (count === 0) return;
   nextTick(applyChartMark);
+  if (count === 0) return;
 
   if (!_stateRestored) {
     _stateRestored = true;

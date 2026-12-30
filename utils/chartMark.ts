@@ -51,9 +51,14 @@ export function parseChartLines(value: string | undefined): ChartLine[] {
   return lines.every((line) => line !== null) ? lines : [];
 }
 
+/** Remove what the URL drew; the chart keeps overlays when its symbol changes. */
+export function clearChartMark(chart: Chart) {
+  chart.removeOverlay({ groupId: MARK_GROUP });
+  chart.removeOverlay({ groupId: LINES_GROUP });
+}
+
 /** Draw the lines and show them with context. */
 export function showChartLines(chart: Chart, lines: ChartLine[]) {
-  chart.removeOverlay({ groupId: LINES_GROUP });
   for (const line of lines) {
     chart.createOverlay({
       name: "segment",
@@ -75,7 +80,6 @@ export function showChartLines(chart: Chart, lines: ChartLine[]) {
 
 /** Draw the mark and show it with as much context on each side as it is wide. */
 export function showChartMark(chart: Chart, mark: ChartMark) {
-  chart.removeOverlay({ groupId: MARK_GROUP });
   chart.createOverlay({
     name: "rect",
     groupId: MARK_GROUP,
