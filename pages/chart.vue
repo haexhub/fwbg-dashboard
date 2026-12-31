@@ -54,6 +54,8 @@ const {
   queryRunId,
   queryIndicators,
   queryStrategy,
+  queryMark,
+  queryLines,
   queryDropFlatBars,
   syncToUrl,
   syncIndicatorsToUrl,
@@ -360,7 +362,24 @@ let _overlayLoaded = false;
 let _stateRestored = false;
 let _indicatorsRestored = false;
 
+const chartMark = computed(() => parseChartMark(queryMark.value));
+const chartLines = computed(() => parseChartLines(queryLines.value));
+
+function applyChartMark() {
+  const chart = getChart();
+  if (!chart) return;
+  clearChartMark(chart);
+  // Without a source in the URL the page picks one, so only a differing one excludes the mark.
+  if (querySource.value && source.value !== querySource.value) return;
+  if (symbol.value !== querySymbol.value) return;
+  if (chartMark.value) showChartMark(chart, chartMark.value);
+  if (chartLines.value.length) showChartLines(chart, chartLines.value);
+}
+
+watch([queryMark, queryLines], applyChartMark);
+
 function handleDataLoaded(count: number) {
+  nextTick(applyChartMark);
   if (count === 0) return;
 
   if (!_stateRestored) {
@@ -603,7 +622,7 @@ watch(
               :chart-type="chartType"
               :price-precision="pricePrecision"
               :active-drawing-tool="activeDrawingTool"
-              :load-all="!!queryRunId"
+              :load-all="!!queryRunId || !!chartMark || chartLines.length > 0"
               :drop-flat-bars="queryDropFlatBars"
               @crosshair-change="crosshairData = $event"
               @drawing-cancelled="setDrawingTool(null)"

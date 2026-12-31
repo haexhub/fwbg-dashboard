@@ -1,9 +1,10 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "checked": {
-    "source_hash": "2729a4c6c7df0a2e28e0394baf97b1afc1e7bb89dc8f5cac3a0e0807aca70c2c",
+    "source_hash": "2794b46bcee6ab66dabbee444dfab2cfdc40014d595b5aecbc5690bfcebf48d9",
     "prompt_hash": "aad1b9eb44b8d38d2bb92a30d9806c85710edad91159543012d0d3a0c686372a"
   },
+  "open": [],
   "decisions": {
     "0d2cd399b9a119a03b600e3c906bec535f03641b52dd6e089d8956afaee1d350": {
       "kind": "duplicate",
@@ -46,6 +47,27 @@
       },
       "asked_at": "2026-11-22T23:36:34Z",
       "answered_at": "2026-11-22T23:36:34Z"
+    },
+    "c087a2d64bb582e4a92f0e0c7f5e987ad36e7c5f767f6a08654ca7c595e5e022": {
+      "kind": "duplicate",
+      "summary": "Both fragments give the same instruction against speculative or premature abstraction based on superficial similarity, permitting it only when grounded in real shared behavior, ownership, or duplication.",
+      "passages": [
+        {
+          "scoped_id": "com.github.haexmas.atoms.general-coding/general-coding",
+          "text_hash": "8613b227dbf67ae438c4504cb917f472a3794cb67d9198fb012bbdbaf84f2637",
+          "text": "- Do not abstract two things merely because they look similar. First establish\n  that they have the same behavior, ownership, change reason, and invariants.\n  A small amount of local duplication is preferable to a premature generic\n  abstraction that couples unrelated callers."
+        },
+        {
+          "scoped_id": "com.github.haexmas.atoms.ponytail/ponytail",
+          "text_hash": "762e24a72676f77dd6c37bbe977676817ac4012c63ec2d09cff09a3b67f565eb",
+          "text": "- Do not introduce speculative abstractions or abstractions solely because a\n  change might be reusable. A concrete, domain-owned abstraction that\n  improves cohesion, removes real duplication, or makes a branch independently\n  testable is not premature; use it when the code evidence supports it, even\n  when the task did not name the extraction. Keep it as small as possible."
+        }
+      ],
+      "choice": {
+        "kind": "keep_all"
+      },
+      "asked_at": "2026-11-23T10:38:19Z",
+      "answered_at": "2026-11-23T10:38:19Z"
     }
   }
 }

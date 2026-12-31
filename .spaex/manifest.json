@@ -2,12 +2,17 @@
   "compounds": [
     {
       "molecules": [
+        "com.github.haexmas.atoms.ast-grep",
         "com.github.haexmas.atoms.coding-guideline-javascript-typescript",
         "com.github.haexmas.atoms.general-coding",
+        "com.github.haexmas.atoms.git-workflow",
+        "com.github.haexmas.atoms.graphify-first-authoring",
+        "com.github.haexmas.atoms.harness-governance",
         "com.github.haexmas.atoms.ponytail",
+        "com.github.haexmas.atoms.repo-safety",
         "com.github.haexmas.atoms.speckit"
       ],
-      "revision": "d70bb8fd408458bd104ca6e7101d9f146d45adb3",
+      "revision": "206be7d5dddf00c5e88cf8a5ed2faa5cabadd148",
       "source": "https://github.com/haexmas/atoms"
     }
   ],
