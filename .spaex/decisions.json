@@ -68,27 +68,6 @@
       },
       "asked_at": "2026-11-23T10:38:19Z",
       "answered_at": "2026-11-23T10:38:19Z"
-    },
-    "d92572fdcd86a53939f9bd11050d62966b024f000d20b3bb088864c5f452ad38": {
-      "kind": "duplicate",
-      "summary": "Both fragments instruct not to call asyncio.run() from code already running inside an event loop, restating the identical rule once for general Python code and once for test code.",
-      "passages": [
-        {
-          "scoped_id": "com.github.haexmas.atoms.coding-guideline-python/python",
-          "text_hash": "864f54a76640337abb57121119d15d045a5b01c71c510c153969ce10fd390c19",
-          "text": "- Keep async code non-blocking. Do not call blocking I/O or CPU-heavy work\n  directly from an event loop; use an appropriate async API or explicitly move\n  the work to a worker. Do not call `asyncio.run()` from code that may already\n  be running inside an event loop."
-        },
-        {
-          "scoped_id": "com.github.haexmas.atoms.coding-guideline-python/python-testing",
-          "text_hash": "8a0e07fac184da1d85882955ae909b79e2fbd3056c9eedae8f0f21a99a908e96",
-          "text": "- For async code, test coroutines with the project's supported async test\n  tooling. Do not call `asyncio.run()` inside an already-running event loop,\n  and do not use sleeps to wait for concurrency. Test cancellation, timeout,\n  cleanup, and ordering assumptions when they affect correctness."
-        }
-      ],
-      "choice": {
-        "kind": "keep_all"
-      },
-      "asked_at": "2026-11-23T10:38:19Z",
-      "answered_at": "2026-11-23T10:38:19Z"
     }
   }
 }

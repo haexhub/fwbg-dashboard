@@ -1,11 +1,5 @@
 {
-  "content_hashes": {
-    ".devshell/packages.nix": "sha256:cd8550a2526c3d8de3b278ead7792d0158c4cf47bdda9b84d0a683fe7ed8bead",
-    ".devshell/rust-toolchain.toml": "sha256:0550015b8dafb87595eef1c6c8ab7f90fc87305bf02e7c9e3e61a6a56132a073",
-    ".envrc": "sha256:9b61a14acb03df29333a20ecdb0b6c1bb95d10add08d56e2d4a4bd6286ec65d6",
-    "flake.nix": "sha256:4f6bbf5e92a61f29c015c225b51673d1092dcee24807e63ce1e87b00fa7fc1bc"
-  },
-  "generation_id": "g_20261230T234406Z_e3b0",
+  "generation_id": "g_20261231T051536Z_e3b0",
   "molecules": [
     {
       "id": "com.github.haexmas.atoms.ast-grep",
@@ -16,31 +10,7 @@
       "source": "https://github.com/haexmas/atoms"
     },
     {
-      "id": "com.github.haexmas.atoms.coding-guideline-go",
-      "paths": [
-        ".spaex/constitution.md"
-      ],
-      "revision": "206be7d5dddf00c5e88cf8a5ed2faa5cabadd148",
-      "source": "https://github.com/haexmas/atoms"
-    },
-    {
       "id": "com.github.haexmas.atoms.coding-guideline-javascript-typescript",
-      "paths": [
-        ".spaex/constitution.md"
-      ],
-      "revision": "206be7d5dddf00c5e88cf8a5ed2faa5cabadd148",
-      "source": "https://github.com/haexmas/atoms"
-    },
-    {
-      "id": "com.github.haexmas.atoms.coding-guideline-python",
-      "paths": [
-        ".spaex/constitution.md"
-      ],
-      "revision": "206be7d5dddf00c5e88cf8a5ed2faa5cabadd148",
-      "source": "https://github.com/haexmas/atoms"
-    },
-    {
-      "id": "com.github.haexmas.atoms.coding-guideline-rust",
       "paths": [
         ".spaex/constitution.md"
       ],
@@ -73,46 +43,9 @@
       "source": "https://github.com/haexmas/atoms"
     },
     {
-      "id": "com.github.haexmas.atoms.haex-vault",
-      "paths": [
-        ".devshell/packages.nix",
-        ".devshell/rust-toolchain.toml",
-        ".spaex/constitution.md",
-        ".spaex/generated/nix-packages.json"
-      ],
-      "revision": "206be7d5dddf00c5e88cf8a5ed2faa5cabadd148",
-      "source": "https://github.com/haexmas/atoms"
-    },
-    {
       "id": "com.github.haexmas.atoms.harness-governance",
       "paths": [
         ".spaex/constitution.md"
-      ],
-      "revision": "206be7d5dddf00c5e88cf8a5ed2faa5cabadd148",
-      "source": "https://github.com/haexmas/atoms"
-    },
-    {
-      "hook_status": "ok",
-      "id": "com.github.haexmas.atoms.nix-devshell-base",
-      "paths": [
-        ".envrc",
-        "flake.nix"
-      ],
-      "revision": "206be7d5dddf00c5e88cf8a5ed2faa5cabadd148",
-      "source": "https://github.com/haexmas/atoms"
-    },
-    {
-      "id": "com.github.haexmas.atoms.nix-nodejs",
-      "paths": [
-        ".spaex/generated/nix-packages.json"
-      ],
-      "revision": "206be7d5dddf00c5e88cf8a5ed2faa5cabadd148",
-      "source": "https://github.com/haexmas/atoms"
-    },
-    {
-      "id": "com.github.haexmas.atoms.nix-rust",
-      "paths": [
-        ".spaex/generated/nix-packages.json"
       ],
       "revision": "206be7d5dddf00c5e88cf8a5ed2faa5cabadd148",
       "source": "https://github.com/haexmas/atoms"
